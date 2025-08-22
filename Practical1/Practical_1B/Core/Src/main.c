@@ -52,6 +52,25 @@
   initial width and height maybe or you might opt for an array??
 */
 
+// Global variables for Task 1
+// Image dimensions for testing (square images)
+#define IMAGE_128 128
+#define IMAGE_160 160
+#define IMAGE_192 192
+#define IMAGE_224 224
+#define IMAGE_256 256
+
+// Global checksum variable to hold the checksum returned from the mandelbrot function
+uint64_t global_checksum;
+
+uint32_t execution_time;
+
+// Global start_time variable
+uint32_t start_time;
+
+// Global end_time variable
+uint32_t end_time;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -73,67 +92,101 @@ uint64_t calculate_mandelbrot_double(int width, int height, int max_iterations);
   * @brief  The application entry point.
   * @retval int
   */
-int main(void)
-{
-  /* USER CODE BEGIN 1 */
-
-  /* USER CODE END 1 */
-
-  /* MCU Configuration--------------------------------------------------------*/
-
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
-
-  /* USER CODE BEGIN Init */
-
-  /* USER CODE END Init */
-
-  /* Configure the system clock */
-  SystemClock_Config();
-
-  /* USER CODE BEGIN SysInit */
-
-  /* USER CODE END SysInit */
-
-  /* Initialize all configured peripherals */
-  MX_GPIO_Init();
-  /* USER CODE BEGIN 2 */
-  //TODO: Turn on LED 0 to signify the start of the operation
-  
-
-  //TODO: Record the start time
-  
-  
-  //TODO: Call the Mandelbrot Function and store the output in the checksum variable defined initially
-  
-
-  //TODO: Record the end time
-  
-
-  //TODO: Calculate the execution time
-  
-
-  //TODO: Turn on LED 1 to signify the end of the operation
-  
-
-  //TODO: Hold the LEDs on for a 1s delay
-  
-
-  //TODO: Turn off the LEDs
-  
-
-  /* USER CODE END 2 */
-
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
-  while (1)
+  int main(void)
   {
-    /* USER CODE END WHILE */
-
-    /* USER CODE BEGIN 3 */
+    /* USER CODE BEGIN 1 */
+  
+    /* USER CODE END 1 */
+  
+    /* MCU Configuration--------------------------------------------------------*/
+  
+    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+    HAL_Init();
+  
+    /* USER CODE BEGIN Init */
+  
+    /* USER CODE END Init */
+  
+    /* Configure the system clock */
+    SystemClock_Config();
+  
+    /* USER CODE BEGIN SysInit */
+  
+    /* USER CODE END SysInit */
+  
+    /* Initialize all configured peripherals */
+    MX_GPIO_Init();
+    /* USER CODE BEGIN 2 */
+    
+    // Test parameters
+    int test_width = IMAGE_128;  // Start with 128x128
+    int test_height = IMAGE_128;
+    int max_iterations = 1000;
+    
+    // Test 1: Fixed Point Arithmetic
+    // Turn on LED 0 to signify the start of the operation
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+    
+    // Record the start time
+    start_time = HAL_GetTick();
+    
+    // Call the Mandelbrot Function and store the output in the checksum variable defined initially
+    global_checksum = calculate_mandelbrot_fixed_point_arithmetic(test_width, test_height, max_iterations);
+    
+    // Record the end time
+    end_time = HAL_GetTick();
+    
+    // Calculate the execution time
+    uint32_t execution_time_fixed = end_time - start_time;
+    
+    // Turn on LED 1 to signify the end of the operation
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET);
+    
+    // Hold the LEDs on for a 1s delay
+    HAL_Delay(1000);
+    
+    // Turn off the LEDs
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
+    
+    // Test 2: Double Arithmetic
+    // Turn on LED 0 to signify the start of the second operation
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
+    
+    // Record the start time
+    start_time = HAL_GetTick();
+    
+    // Call the Mandelbrot Function and store the output in the checksum variable defined initially
+    global_checksum = calculate_mandelbrot_double(test_width, test_height, max_iterations);
+    
+    // Record the end time
+    end_time = HAL_GetTick();
+    
+    // Calculate the execution time
+    uint32_t execution_time_double = end_time - start_time;
+    
+    // Turn on LED 1 to signify the end of the operation
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET);
+    
+    // Hold the LEDs on for a 1s delay
+    HAL_Delay(1000);
+    
+    // Turn off the LEDs
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
+  
+    /* USER CODE END 2 */
+  
+    /* Infinite loop */
+    /* USER CODE BEGIN WHILE */
+    while (1)
+    {
+      /* USER CODE END WHILE */
+  
+      /* USER CODE BEGIN 3 */
+    }
+    /* USER CODE END 3 */
   }
-  /* USER CODE END 3 */
-}
 
 /**
   * @brief System Clock Configuration
@@ -204,6 +257,55 @@ static void MX_GPIO_Init(void)
 uint64_t calculate_mandelbrot_fixed_point_arithmetic(int width, int height, int max_iterations){
   uint64_t mandelbrot_sum = 0;
     //TODO: Complete the function implementation
+
+  // Fixed-point scaling factor (10^6 as suggested in Appendix B)
+  const int64_t SCALE = 1000000;
+
+  // Pre-calculate scaled constants
+  int64_t scaled_3_5 = 3 * SCALE + (5 * SCALE) / 10;  // 3.5 * SCALE
+  int64_t scaled_2_0 = 2 * SCALE;                      // 2.0 * SCALE
+  int64_t scaled_2_5 = 2 * SCALE + (5 * SCALE) / 10;  // 2.5 * SCALE
+  int64_t scaled_1_0 = SCALE;                          // 1.0 * SCALE
+  int64_t scaled_4 = 4 * SCALE;                        // 4 * SCALE
+  int64_t scaled_2 = 2 * SCALE;                        // 2 * SCALE
+
+  // Loop through each pixel (y coordinate)
+  for (int y = 0; y < height; y++) {
+	  // Loop through each pixel (x coordinate)
+	  for (int x = 0; x < width; x++) {
+		  // Calculate x0 = (x / width) * 3.5 - 2.5
+		  int64_t x0 = ((x * scaled_3_5) / width) - scaled_2_5;
+
+		  // Calculate y0 = (y / height) * 2.0 - 1.0
+		  int64_t y0 = ((y * scaled_2_0) / height) - scaled_1_0;
+
+		  // Initialize iteration variables
+		  int64_t xi = 0;
+		  int64_t yi = 0;
+		  int iteration = 0;
+
+		  // Main iteration loop
+		  while (iteration < max_iterations &&
+				 ((xi * xi + yi * yi) <= scaled_4)) {
+
+			  // temp = xi^2 - yi^2
+			  int64_t temp = ((xi * xi) / SCALE) - ((yi * yi) / SCALE);
+
+			  // yi = 2 * xi * yi + y0
+			  yi = ((scaled_2 * xi * yi) / SCALE) + y0;
+
+			  // xi = temp + x0
+			  xi = temp + x0;
+
+			  iteration++;
+		  }
+
+		  // Add iteration count to checksum
+		  mandelbrot_sum += iteration;
+	  }
+  }
+
+
     
     return mandelbrot_sum;
 
@@ -213,6 +315,44 @@ uint64_t calculate_mandelbrot_fixed_point_arithmetic(int width, int height, int 
 uint64_t calculate_mandelbrot_double(int width, int height, int max_iterations){
     uint64_t mandelbrot_sum = 0;
     //TODO: Complete the function implementation
+
+        // Loop through each pixel (y coordinate)
+        for (int y = 0; y < height; y++) {
+            // Loop through each pixel (x coordinate)
+            for (int x = 0; x < width; x++) {
+                // Calculate x0 = (x / width) * 3.5 - 2.5
+                double x0 = ((double)x / width) * 3.5 - 2.5;
+
+                // Calculate y0 = (y / height) * 2.0 - 1.0
+                double y0 = ((double)y / height) * 2.0 - 1.0;
+
+                // Initialize iteration variables
+                double xi = 0.0;
+                double yi = 0.0;
+                int iteration = 0;
+
+                // Main iteration loop
+                while (iteration < max_iterations &&
+                       ((xi * xi + yi * yi) <= 4.0)) {
+
+                    // temp = xi^2 - yi^2
+                    double temp = xi * xi - yi * yi;
+
+                    // yi = 2 * xi * yi + y0
+                    yi = 2.0 * xi * yi + y0;
+
+                    // xi = temp + x0
+                    xi = temp + x0;
+
+                    iteration++;
+                }
+
+                // Add iteration count to checksum
+                mandelbrot_sum += iteration;
+            }
+        }
+
+        return mandelbrot_sum;
     
     return mandelbrot_sum;
 }
